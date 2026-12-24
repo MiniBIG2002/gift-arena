@@ -44,7 +44,6 @@
       gap: 14px;
     }
 
-    /* Шапка пользователя */
     .header {
       display: flex;
       justify-content: space-between;
@@ -58,7 +57,6 @@
     .user-info {
       font-size: 14px;
       font-weight: 600;
-      color: var(--text);
     }
 
     .attempts-badge {
@@ -71,7 +69,6 @@
       font-weight: 700;
     }
 
-    /* Витрина приза */
     .prize-card {
       background: var(--card);
       border-radius: 22px;
@@ -79,8 +76,6 @@
       text-align: center;
       border: 1px solid rgba(255, 255, 255, 0.08);
       box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
-      position: relative;
-      overflow: hidden;
     }
 
     .prize-tag {
@@ -121,7 +116,6 @@
       margin-bottom: 14px;
     }
 
-    /* Прогресс-бар сбора пула */
     .pool-box {
       background: rgba(0, 0, 0, 0.28);
       padding: 12px;
@@ -137,9 +131,7 @@
       margin-bottom: 7px;
     }
 
-    .pool-top span:last-child {
-      color: var(--gold);
-    }
+    .pool-top span:last-child { color: var(--gold); }
 
     .progress-track {
       width: 100%;
@@ -157,7 +149,6 @@
       transition: width 0.5s ease;
     }
 
-    /* Игровая зона 07.77 */
     .game-card {
       background: var(--card);
       border-radius: 22px;
@@ -172,10 +163,7 @@
       margin-bottom: 6px;
     }
 
-    .target-label b {
-      color: var(--green);
-      font-size: 15px;
-    }
+    .target-label b { color: var(--green); font-size: 15px; }
 
     .timer-display {
       font-family: "Courier New", monospace;
@@ -184,7 +172,6 @@
       letter-spacing: 2px;
       margin: 8px 0;
       color: #ffffff;
-      text-shadow: 0 0 20px rgba(255, 255, 255, 0.15);
     }
 
     .result-msg {
@@ -206,12 +193,9 @@
       background: linear-gradient(135deg, #7c5cff 0%, #5b3df5 100%);
       box-shadow: 0 8px 24px var(--accent-glow);
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.2s;
     }
 
-    .btn-main:active {
-      transform: scale(0.97);
-    }
+    .btn-main:active { transform: scale(0.97); }
 
     .btn-main.stop-mode {
       background: linear-gradient(135deg, #ff3b5c 0%, #d91b42 100%);
@@ -231,11 +215,6 @@
       cursor: pointer;
     }
 
-    .btn-stars:active {
-      transform: scale(0.98);
-    }
-
-    /* Мини-таблица рекорда */
     .stats-row {
       display: flex;
       justify-content: space-between;
@@ -246,16 +225,14 @@
       color: var(--muted);
     }
 
-    .stats-row b {
-      color: #fff;
-    }
+    .stats-row b { color: #fff; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <div class="user-info" id="userName">Игрок #1</div>
-      <div class="attempts-badge">Попыток: <span id="attemptsCount">1</span></div>
+      <div class="user-info" id="userName">Загрузка...</div>
+      <div class="attempts-badge">Попыток: <span id="attemptsCount">...</span></div>
     </div>
 
     <div class="prize-card">
@@ -285,36 +262,59 @@
     </div>
 
     <div class="stats-row">
-      <span>Твой лучший результат: <b id="bestDiff">—</b></span>
-      <span>Лидер пула: <b>0.02 сек</b></span>
+      <span>Твой лучший: <b id="bestDiff">—</b></span>
+      <span>Лидер пула: <b id="leaderDiff">0.02 сек</b></span>
     </div>
   </div>
 
   <script>
+    const API_BASE = "https://" + "https://onrender.com";
     const tg = window.Telegram?.WebApp;
+    let userId = 12345;
+    let firstName = "Игрок";
+
     if (tg) {
       tg.ready();
       tg.expand();
       const user = tg.initDataUnsafe?.user;
       if (user) {
-        document.getElementById("userName").innerText = user.first_name || "Игрок";
+        userId = user.id;
+        firstName = user.first_name || "Игрок";
       }
     }
+    document.getElementById("userName").innerText = firstName;
 
-    let attempts = 1;
+    let attempts = 0;
     let running = false;
     let startTime = 0;
     let rafId = null;
-    let bestDiff = null;
     const TARGET = 7.77;
 
     function haptic(type = "medium") {
-      try {
-        tg?.HapticFeedback?.impactOccurred(type);
-      } catch (e) {}
+      try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
     }
 
-    function toggleTimer() {
+    async function loadState() {
+      try {
+        const res = await fetch(`${API_BASE}/api/state?user_id=${userId}&first_name=${encodeURIComponent(firstName)}`);
+        const data = await res.json();
+        attempts = data.attempts;
+        document.getElementById("attemptsCount").innerText = attempts;
+        if (data.best_diff !== null && data.best_diff !== undefined) {
+          document.getElementById("bestDiff").innerText = Number(data.best_diff).toFixed(2) + " сек";
+        }
+        if (data.leader_diff !== null && data.leader_diff !== undefined) {
+          document.getElementById("leaderDiff").innerText = Number(data.leader_diff).toFixed(2) + " сек";
+        }
+        const pct = Math.min(100, Math.round((data.pool_current / data.pool_target) * 100));
+        document.getElementById("poolText").innerText = `${data.pool_current} / ${data.pool_target}`;
+        document.getElementById("poolFill").style.width = `${pct}%`;
+      } catch (e) {
+        document.getElementById("resultMsg").innerText = "Сервер просыпается, обнови через 5 сек...";
+      }
+    }
+
+    async function toggleTimer() {
       const btn = document.getElementById("actionBtn");
       const msg = document.getElementById("resultMsg");
 
@@ -325,8 +325,6 @@
           msg.innerText = "Попытки кончились! Возьми +3 за Stars 👇";
           return;
         }
-        attempts--;
-        document.getElementById("attemptsCount").innerText = attempts;
         running = true;
         startTime = performance.now();
         btn.innerText = "🛑 СТОП НА 07.77";
@@ -344,12 +342,7 @@
 
         const elapsed = (performance.now() - startTime) / 1000;
         document.getElementById("timerDisplay").innerText = elapsed.toFixed(2).padStart(5, "0");
-
-        const diff = Math.abs(elapsed - TARGET);
-        if (bestDiff === null || diff < bestDiff) {
-          bestDiff = diff;
-          document.getElementById("bestDiff").innerText = diff.toFixed(2) + " сек";
-        }
+        const diff = Number(Math.abs(elapsed - TARGET).toFixed(2));
 
         if (diff === 0) {
           msg.style.color = "#00e676";
@@ -361,6 +354,21 @@
           msg.style.color = "#ffb800";
           msg.innerText = `Мимо на ${diff.toFixed(2)} сек. Попробуй ещё!`;
         }
+
+        try {
+          const res = await fetch(`${API_BASE}/api/play`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: userId, diff: diff })
+          });
+          const data = await res.json();
+          if (data.attempts !== undefined) {
+            attempts = data.attempts;
+            document.getElementById("attemptsCount").innerText = attempts;
+            document.getElementById("bestDiff").innerText = Number(data.best_diff).toFixed(2) + " сек";
+            document.getElementById("leaderDiff").innerText = Number(data.leader_diff).toFixed(2) + " сек";
+          }
+        } catch (e) {}
       }
     }
 
@@ -375,21 +383,37 @@
       rafId = requestAnimationFrame(updateLoop);
     }
 
-    function buyAttempts() {
+    async function buyAttempts() {
       haptic("medium");
-      if (tg && tg.sendData) {
-        // На следующем шаге свяжем с реальным счётом Telegram Stars (openInvoice)
-        attempts += 3;
-                document.getElementById("attemptsCount").innerText = attempts;
-        const msg = document.getElementById("resultMsg");
-        msg.style.color = "#00e676";
-        msg.innerText = "⭐️ +3 попытки начислены (тестовый режим)!";
-      } else {
-        attempts += 3;
-        document.getElementById("attemptsCount").innerText = attempts;
+      const msg = document.getElementById("resultMsg");
+      msg.style.color = "#ffb800";
+      msg.innerText = "Создаём счёт Telegram Stars...";
+      try {
+        const res = await fetch(`${API_BASE}/api/invoice`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: userId })
+        });
+        const data = await res.json();
+        if (data.invoice_link && tg?.openInvoice) {
+          tg.openInvoice(data.invoice_link, async (status) => {
+            if (status === "paid") {
+              msg.style.color = "#00e676";
+              msg.innerText = "⭐️ Оплачено! +3 попытки начислены!";
+              await loadState();
+            } else {
+              msg.style.color = "#8b95b0";
+              msg.innerText = "Оплата отменена";
+            }
+          });
+        }
+      } catch (e) {
+        msg.style.color = "#ff5252";
+        msg.innerText = "Ошибка соединения с сервером";
       }
     }
+
+    loadState();
   </script>
 </body>
 </html>
-
