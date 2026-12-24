@@ -18,7 +18,8 @@ logging.basicConfig(level=logging.INFO)
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 ADMIN_ID = int(os.getenv("ADMIN_ID", "0"))
-WEBAPP_URL = "https://github.io"
+WEBAPP_URL = "https://" + "minibig2002.github.io/gift-arena/"
+
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
@@ -103,7 +104,8 @@ async def cmd_start(message: types.Message, command: CommandObject):
 
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🎮 Открыть Gift Arena", web_app=WebAppInfo(url=WEBAPP_URL))],
-        [InlineKeyboardButton(text="👥 Пригласить друга (+1 попытка)", url=f"https://t.me{ref_link}&text=Попробуй остановить таймер на 07.77 и забрать NFT-подарок!")]
+        [InlineKeyboardButton(text="👥 Пригласить друга (+1 попытка)", url="https://" + f"t.me/share/url?url={ref_link}&text=Попробуй остановить таймер на 07.77 и забрать NFT-подарок!")]
+
     ])
 
     await message.answer(
