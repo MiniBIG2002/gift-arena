@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gift Arena — Поймай 07.77</title>
-      <script>document.write('<scr'+'ipt src="https:'+'//telegram'+'.org/js/telegram-web-app.js"></scr'+'ipt>');</script>
+  <title>Gift Tower — Построй башню</title>
+  <script>document.write('<scr'+'ipt src="https:'+'//telegram'+'.org/js/telegram-web-app.js"></scr'+'ipt>');</script>
   <style>
     :root {
       --bg: #0b0e17;
@@ -33,7 +33,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 16px;
+      padding: 12px 14px 24px;
     }
 
     .container {
@@ -41,7 +41,7 @@
       max-width: 420px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     .header {
@@ -49,80 +49,62 @@
       justify-content: space-between;
       align-items: center;
       background: rgba(255, 255, 255, 0.04);
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    .user-info { font-size: 14px; font-weight: 600; }
+    .user-info { font-size: 14px; font-weight: 700; }
 
     .attempts-badge {
       background: rgba(124, 92, 255, 0.2);
       border: 1px solid var(--accent);
       color: #d6ccff;
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
     }
 
-    .prize-card {
+    .prize-strip {
       background: var(--card);
-      border-radius: 22px;
-      padding: 18px;
-      text-align: center;
+      border-radius: 18px;
+      padding: 12px 14px;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
 
-    .prize-tag {
-      display: inline-block;
-      background: linear-gradient(90deg, #ff8a00, #e52e71);
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      padding: 4px 10px;
-      border-radius: 20px;
-      margin-bottom: 10px;
+    .prize-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
-    .gift-visual {
-      font-size: 74px;
-      line-height: 1;
-      margin: 6px 0 10px;
-      display: inline-block;
-      filter: drop-shadow(0 0 22px var(--accent-glow));
-      animation: float 2.8s ease-in-out infinite;
+    .gift-icon {
+      font-size: 40px;
+      filter: drop-shadow(0 0 12px var(--accent-glow));
     }
 
-    @keyframes float {
-      0%, 100% { transform: translateY(0px) scale(1); }
-      50% { transform: translateY(-8px) scale(1.04); }
-    }
-    .prize-title { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
-    .prize-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-
-    .pool-box {
-      background: rgba(0, 0, 0, 0.28);
-      padding: 12px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
+    .prize-meta { flex: 1; }
+    .prize-title { font-size: 15px; font-weight: 800; }
+    .prize-sub { font-size: 12px; color: var(--muted); }
 
     .pool-top {
       display: flex;
       justify-content: space-between;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
+      color: var(--muted);
     }
 
     .pool-top span:last-child { color: var(--gold); }
 
     .progress-track {
       width: 100%;
-      height: 10px;
+      height: 8px;
       background: #1f263d;
       border-radius: 99px;
       overflow: hidden;
@@ -130,46 +112,77 @@
 
     .progress-fill {
       height: 100%;
-      width: 78%;
+      width: 12%;
       background: linear-gradient(90deg, #7c5cff, #00e676);
       border-radius: 99px;
       transition: width 0.5s ease;
     }
 
-    .game-card {
-      background: var(--card);
+    /* Игровой Canvas */
+    .game-box {
+      position: relative;
+      background: #0f1320;
       border-radius: 22px;
-      padding: 20px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 340px;
+      cursor: pointer;
+    }
+
+    .hud-score {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      right: 0;
       text-align: center;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      pointer-events: none;
     }
 
-    .target-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-    .target-label b { color: var(--green); font-size: 15px; }
-
-    .timer-display {
-      font-family: "Courier New", monospace;
-      font-size: 54px;
+    .score-num {
+      font-size: 42px;
       font-weight: 900;
-      letter-spacing: 2px;
-      margin: 8px 0;
-      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.7);
     }
 
-    .result-msg {
-      min-height: 22px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 14px;
-      color: var(--gold);
+    .combo-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--green);
+      min-height: 18px;
     }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 14, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .overlay.hidden { display: none; }
+
+    .overlay-title { font-size: 22px; font-weight: 900; }
+    .overlay-sub { font-size: 13px; color: var(--muted); max-width: 260px; }
 
     .btn-main {
       width: 100%;
-      padding: 16px;
+      max-width: 260px;
+      padding: 15px;
       border: none;
-      border-radius: 16px;
-      font-size: 17px;
+      border-radius: 15px;
+      font-size: 16px;
       font-weight: 800;
       color: #fff;
       background: linear-gradient(135deg, #7c5cff 0%, #5b3df5 100%);
@@ -177,16 +190,8 @@
       cursor: pointer;
     }
 
-    .btn-main:active { transform: scale(0.97); }
-
-    .btn-main.stop-mode {
-      background: linear-gradient(135deg, #ff3b5c 0%, #d91b42 100%);
-      box-shadow: 0 8px 24px rgba(255, 59, 92, 0.45);
-    }
-
     .btn-stars {
       width: 100%;
-      margin-top: 10px;
       padding: 13px;
       border-radius: 14px;
       border: 1px solid rgba(255, 184, 0, 0.4);
@@ -196,12 +201,11 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     .stats-row {
       display: flex;
       justify-content: space-between;
       background: rgba(255, 255, 255, 0.03);
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-radius: 14px;
       font-size: 13px;
       color: var(--muted);
@@ -211,18 +215,17 @@
 
     .board-card {
       background: var(--card);
-      border-radius: 20px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 14px;
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .board-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      margin-bottom: 10px;
+      margin-bottom: 9px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
     }
 
     .board-list {
@@ -236,7 +239,7 @@
       justify-content: space-between;
       align-items: center;
       background: rgba(255, 255, 255, 0.03);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
       font-size: 13px;
     }
@@ -249,8 +252,7 @@
 
     .board-score {
       color: var(--green);
-      font-family: "Courier New", monospace;
-      font-weight: 700;
+      font-weight: 800;
     }
   </style>
 </head>
@@ -261,16 +263,18 @@
       <div class="attempts-badge">Попыток: <span id="attemptsCount">...</span></div>
     </div>
 
-    <div class="prize-card">
-      <div class="prize-tag">Раунд #1 • На кону</div>
-      <div class="gift-visual">🐸</div>
-      <div class="prize-title">Plush Pepe (NFT Gift)</div>
-      <div class="prize-sub">Заберёт самый точный в финале раунда</div>
-
-      <div class="pool-box">
+    <div class="prize-strip">
+      <div class="prize-row">
+        <div class="gift-icon">🐸</div>
+        <div class="prize-meta">
+          <div class="prize-title">Plush Pepe (NFT Gift)</div>
+          <div class="prize-sub">Топ-1 по очкам забирает приз в финале</div>
+        </div>
+      </div>
+      <div>
         <div class="pool-top">
           <span>Заполнение пула старта</span>
-          <span id="poolText">78 / 100</span>
+          <span id="poolText">12 / 100</span>
         </div>
         <div class="progress-track">
           <div class="progress-fill" id="poolFill"></div>
@@ -278,33 +282,38 @@
       </div>
     </div>
 
-    <div class="game-card">
-      <div class="target-label">Останови таймер ровно на <b>07.77</b> сек</div>
-      <div class="timer-display" id="timerDisplay">00.00</div>
-      <div class="result-msg" id="resultMsg">Нажми «Старт» и поймай момент!</div>
-
-      <button class="btn-main" id="actionBtn" onclick="toggleTimer()">🚀 СТАРТ</button>
-      <button class="btn-stars" onclick="buyAttempts()">⭐️ Купить +3 попытки (50 Stars)</button>
+    <div class="game-box">
+      <canvas id="towerCanvas" width="380" height="340"></canvas>
+      <div class="hud-score">
+        <div class="score-num" id="scoreNum">0</div>
+        <div class="combo-text" id="comboText"></div>
+      </div>
+      <div class="overlay" id="startOverlay">
+        <div class="overlay-title" id="overlayTitle">🏗 Gift Tower</div>
+        <div class="overlay-sub" id="overlaySub">Тапай по экрану, чтобы ронять блоки ровно друг на друга. Точное попадание даёт х2 очки!</div>
+        <button class="btn-main" id="playBtn" onclick="startGame()">🚀 ИГРАТЬ (1 попытка)</button>
+      </div>
     </div>
 
+    <button class="btn-stars" onclick="buyAttempts()">⭐️ Купить +3 попытки (50 Stars)</button>
+
     <div class="stats-row">
-      <span>Твой лучший: <b id="bestDiff">—</b></span>
-      <span>Отклонение топ-1: <b id="leaderDiff">—</b></span>
+      <span>Твой рекорд: <b id="bestScore">0</b> очк.</span>
+      <span>Лидер пула: <b id="leaderScore">0</b> очк.</span>
     </div>
 
     <div class="board-card">
       <div class="board-title">
-        <span>🏆 Топ-10 претендентов</span>
-        <span style="font-size:11px;color:var(--muted)">ближе к 0.00</span>
+        <span>🏆 Топ-10 строителей</span>
+        <span style="font-size:11px;color:var(--muted)">по очкам</span>
       </div>
       <div class="board-list" id="leaderList">
         <div class="board-item"><span>Загрузка таблицы...</span></div>
       </div>
     </div>
   </div>
-
   <script>
-        const API_BASE = "https:" + "//gift-arena" + ".onrender.com";
+    const API_BASE = "https:" + "//gift-arena" + ".onrender.com";
     const tg = window.Telegram?.WebApp;
     let userId = 12345;
     let firstName = "Игрок";
@@ -321,10 +330,7 @@
     document.getElementById("userName").innerText = firstName;
 
     let attempts = 0;
-    let running = false;
-    let startTime = 0;
-    let rafId = null;
-    const TARGET = 7.77;
+    let bestScore = 0;
 
     function haptic(type = "medium") {
       try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
@@ -334,15 +340,15 @@
       const list = document.getElementById("leaderList");
       if (!leaders || leaders.length === 0) {
         list.innerHTML = `<div class="board-item"><span style="color:var(--muted)">Пока никого — стань первым лидером!</span></div>`;
-        document.getElementById("leaderDiff").innerText = "—";
+        document.getElementById("leaderScore").innerText = "0";
         return;
       }
-      document.getElementById("leaderDiff").innerText = Number(leaders[0].diff).toFixed(2) + " сек";
+      document.getElementById("leaderScore").innerText = leaders[0].score;
       list.innerHTML = leaders.map((item, idx) => {
         const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
         return `<div class="board-item ${idx === 0 ? "top1" : ""}">
           <span>${medal} ${item.name}</span>
-          <span class="board-score">${Number(item.diff).toFixed(2)} сек</span>
+          <span class="board-score">${item.score} очк.</span>
         </div>`;
       }).join("");
     }
@@ -352,93 +358,191 @@
         const res = await fetch(`${API_BASE}/api/state?user_id=${userId}&first_name=${encodeURIComponent(firstName)}`);
         const data = await res.json();
         attempts = data.attempts;
+        bestScore = data.best_score || 0;
         document.getElementById("attemptsCount").innerText = attempts;
-        if (data.best_diff !== null && data.best_diff !== undefined) {
-          document.getElementById("bestDiff").innerText = Number(data.best_diff).toFixed(2) + " сек";
-        }
+        document.getElementById("bestScore").innerText = bestScore;
         renderLeaderboard(data.leaders);
         const pct = Math.min(100, Math.round((data.pool_current / data.pool_target) * 100));
         document.getElementById("poolText").innerText = `${data.pool_current} / ${data.pool_target}`;
         document.getElementById("poolFill").style.width = `${pct}%`;
-      } catch (e) {
-        document.getElementById("resultMsg").innerText = "Сервер просыпается, обнови через 5 сек...";
-      }
+      } catch (e) {}
     }
 
-    async function toggleTimer() {
-      const btn = document.getElementById("actionBtn");
-      const msg = document.getElementById("resultMsg");
+    // --- Механика игры Башня (Stack) ---
+    const canvas = document.getElementById("towerCanvas");
+    const ctx = canvas.getContext("2d");
+    const BOX_HEIGHT = 26;
+    const INITIAL_WIDTH = 170;
 
-      if (!running) {
-        if (attempts <= 0) {
-          haptic("heavy");
-          msg.style.color = "#ff5252";
-          msg.innerText = "Попытки кончились! Возьми +3 за Stars 👇";
-          return;
-        }
-        running = true;
-        startTime = performance.now();
-        btn.innerText = "🛑 СТОП НА 07.77";
-        btn.classList.add("stop-mode");
-        msg.style.color = "#8b95b0";
-        msg.innerText = "Лови момент...";
-        haptic("light");
-        updateLoop();
-      } else {
-        running = false;
-        cancelAnimationFrame(rafId);
-        btn.innerText = "🚀 ЕЩЁ РАЗ";
-        btn.classList.remove("stop-mode");
+    let stack = [];
+    let debris = [];
+    let currentBox = null;
+    let gameActive = false;
+    let score = 0;
+    let combo = 0;
+    let cameraY = 0;
+
+    function getColor(idx) {
+      const hue = (250 + idx * 14) % 360;
+      return `hsl(${hue}, 82%, 60%)`;
+    }
+
+    function startGame() {
+      if (attempts <= 0) {
         haptic("heavy");
-
-        const elapsed = (performance.now() - startTime) / 1000;
-        document.getElementById("timerDisplay").innerText = elapsed.toFixed(2).padStart(5, "0");
-        const diff = Number(Math.abs(elapsed - TARGET).toFixed(2));
-
-        if (diff === 0) {
-          msg.style.color = "#00e676";
-          msg.innerText = "🔥 ДЖЕКПОТ! ИДЕАЛЬНЫЕ 07.77!";
-        } else if (diff <= 0.15) {
-          msg.style.color = "#00e676";
-          msg.innerText = `⚡️ Огонь! Отклонение всего ${diff.toFixed(2)} сек!`;
-        } else {
-          msg.style.color = "#ffb800";
-          msg.innerText = `Мимо на ${diff.toFixed(2)} сек. Попробуй ещё!`;
-        }
-
-        try {
-          const res = await fetch(`${API_BASE}/api/play`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ user_id: userId, diff: diff })
-          });
-          const data = await res.json();
-          if (data.attempts !== undefined) {
-            attempts = data.attempts;
-            document.getElementById("attemptsCount").innerText = attempts;
-            document.getElementById("bestDiff").innerText = Number(data.best_diff).toFixed(2) + " сек";
-            renderLeaderboard(data.leaders);
-          }
-        } catch (e) {}
-      }
-    }
-
-    function updateLoop() {
-      if (!running) return;
-      const elapsed = (performance.now() - startTime) / 1000;
-      document.getElementById("timerDisplay").innerText = elapsed.toFixed(2).padStart(5, "0");
-      if (elapsed >= 15.0) {
-        toggleTimer();
+        document.getElementById("overlayTitle").innerText = "Попытки кончились 😢";
+        document.getElementById("overlaySub").innerText = "Возьми пакет +3 попытки за 50 Stars ниже или пригласи друга в боте!";
         return;
       }
-      rafId = requestAnimationFrame(updateLoop);
+      document.getElementById("startOverlay").classList.add("hidden");
+      stack = [{ x: (canvas.width - INITIAL_WIDTH) / 2, y: canvas.height - 40, w: INITIAL_WIDTH, color: getColor(0) }];
+      debris = [];
+      score = 0;
+      combo = 0;
+      cameraY = 0;
+      document.getElementById("scoreNum").innerText = "0";
+      document.getElementById("comboText").innerText = "";
+      spawnBox();
+      gameActive = true;
+      haptic("medium");
+      requestAnimationFrame(gameLoop);
+    }
+
+    function spawnBox() {
+      const prev = stack[stack.length - 1];
+      const idx = stack.length;
+      const speed = Math.min(6.8, 2.5 + idx * 0.16);
+      const fromLeft = idx % 2 === 1;
+      currentBox = {
+        x: fromLeft ? 0 : canvas.width - prev.w,
+        y: prev.y - BOX_HEIGHT,
+        w: prev.w,
+        dir: fromLeft ? 1 : -1,
+        speed: speed,
+        color: getColor(idx)
+      };
+    }
+
+    function placeBox() {
+      if (!gameActive || !currentBox) return;
+      const prev = stack[stack.length - 1];
+      const delta = currentBox.x - prev.x;
+      const absDelta = Math.abs(delta);
+
+      if (absDelta >= prev.w) {
+        // Полный промах
+        debris.push({ x: currentBox.x, y: currentBox.y, w: currentBox.w, vy: 2, color: currentBox.color });
+        endGame();
+        return;
+      }
+
+      if (absDelta <= 5) {
+        // Идеальное попадание в центр!
+        combo++;
+        const bonus = 10 + combo * 5;
+        score += bonus;
+        stack.push({ x: prev.x, y: currentBox.y, w: prev.w, color: currentBox.color });
+        document.getElementById("comboText").innerText = `🔥 ИДЕАЛЬНО! Комбо x${combo} (+${bonus})`;
+        haptic("heavy");
+      } else {
+        // Отрезаем лишний край
+        combo = 0;
+        score += 10;
+        document.getElementById("comboText").innerText = "";
+        const newW = prev.w - absDelta;
+        const newX = delta > 0 ? currentBox.x : prev.x;
+        const cutX = delta > 0 ? newX + newW : currentBox.x;
+        debris.push({ x: cutX, y: currentBox.y, w: absDelta, vy: 2, color: currentBox.color });
+        stack.push({ x: newX, y: currentBox.y, w: newW, color: currentBox.color });
+        haptic("light");
+      }
+
+      document.getElementById("scoreNum").innerText = score;
+      if (stack.length > 6) {
+        cameraY += BOX_HEIGHT;
+      }
+      spawnBox();
+    }
+
+    async function endGame() {
+      gameActive = false;
+      currentBox = null;
+      haptic("heavy");
+
+      document.getElementById("overlayTitle").innerText = `Башня рухнула! Счёт: ${score}`;
+      document.getElementById("overlaySub").innerText = "Сохраняем результат в таблицу лидеров...";
+      document.getElementById("playBtn").innerText = "🔄 ИГРАТЬ ЕЩЁ РАЗ";
+      document.getElementById("startOverlay").classList.remove("hidden");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/play`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ user_id: userId, score: score })
+        });
+        const data = await res.json();
+        if (data.attempts !== undefined) {
+          attempts = data.attempts;
+          bestScore = data.best_score;
+          document.getElementById("attemptsCount").innerText = attempts;
+          document.getElementById("bestScore").innerText = bestScore;
+          renderLeaderboard(data.leaders);
+          document.getElementById("overlaySub").innerText = `Твой лучший рекорд: ${bestScore} очк. Сможешь выше?`;
+        }
+      } catch (e) {}
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (gameActive) placeBox();
+    });
+
+    function gameLoop() {
+      if (!gameActive && debris.length === 0) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(0, cameraY);
+
+      for (const b of stack) {
+        ctx.fillStyle = b.color;
+        ctx.beginPath();
+        ctx.roundRect(b.x, b.y, b.w, BOX_HEIGHT - 2, 6);
+        ctx.fill();
+      }
+
+      if (currentBox && gameActive) {
+        currentBox.x += currentBox.dir * currentBox.speed;
+        if (currentBox.x + currentBox.w >= canvas.width) {
+          currentBox.x = canvas.width - currentBox.w;
+          currentBox.dir = -1;
+        } else if (currentBox.x <= 0) {
+          currentBox.x = 0;
+          currentBox.dir = 1;
+        }
+        ctx.fillStyle = currentBox.color;
+        ctx.beginPath();
+        ctx.roundRect(currentBox.x, currentBox.y, currentBox.w, BOX_HEIGHT - 2, 6);
+        ctx.fill();
+      }
+
+      for (let i = debris.length - 1; i >= 0; i--) {
+        const d = debris[i];
+        d.y += d.vy;
+        d.vy += 0.45;
+        ctx.fillStyle = d.color;
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(d.x, d.y, d.w, BOX_HEIGHT - 2);
+        ctx.globalAlpha = 1;
+        if (d.y - cameraY > canvas.height + 50) debris.splice(i, 1);
+      }
+
+      ctx.restore();
+      requestAnimationFrame(gameLoop);
     }
 
     async function buyAttempts() {
       haptic("medium");
-      const msg = document.getElementById("resultMsg");
-      msg.style.color = "#ffb800";
-      msg.innerText = "Создаём счёт Telegram Stars...";
       try {
         const res = await fetch(`${API_BASE}/api/invoice`, {
           method: "POST",
@@ -449,19 +553,13 @@
         if (data.invoice_link && tg?.openInvoice) {
           tg.openInvoice(data.invoice_link, async (status) => {
             if (status === "paid") {
-              msg.style.color = "#00e676";
-              msg.innerText = "⭐️ Оплачено! +3 попытки начислены!";
               await loadState();
-            } else {
-              msg.style.color = "#8b95b0";
-              msg.innerText = "Оплата отменена";
+              document.getElementById("overlayTitle").innerText = "⭐️ +3 попытки получены!";
+              document.getElementById("overlaySub").innerText = "Жми кнопку ниже и построй самую высокую башню!";
             }
           });
         }
-      } catch (e) {
-        msg.style.color = "#ff5252";
-        msg.innerText = "Ошибка соединения с сервером";
-      }
+      } catch (e) {}
     }
 
     loadState();
