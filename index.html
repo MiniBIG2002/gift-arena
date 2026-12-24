@@ -54,10 +54,7 @@
       border: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    .user-info {
-      font-size: 14px;
-      font-weight: 600;
-    }
+    .user-info { font-size: 14px; font-weight: 600; }
 
     .attempts-badge {
       background: rgba(124, 92, 255, 0.2);
@@ -103,18 +100,8 @@
       0%, 100% { transform: translateY(0px) scale(1); }
       50% { transform: translateY(-8px) scale(1.04); }
     }
-
-    .prize-title {
-      font-size: 19px;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .prize-sub {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
+    .prize-title { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+    .prize-sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
 
     .pool-box {
       background: rgba(0, 0, 0, 0.28);
@@ -157,12 +144,7 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .target-label {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
+    .target-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
     .target-label b { color: var(--green); font-size: 15px; }
 
     .timer-display {
@@ -226,6 +208,50 @@
     }
 
     .stats-row b { color: #fff; }
+
+    .board-card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .board-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .board-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .board-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .board-item.top1 {
+      background: rgba(255, 184, 0, 0.14);
+      border: 1px solid rgba(255, 184, 0, 0.35);
+      font-weight: 700;
+    }
+
+    .board-score {
+      color: var(--green);
+      font-family: "Courier New", monospace;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -263,7 +289,17 @@
 
     <div class="stats-row">
       <span>Твой лучший: <b id="bestDiff">—</b></span>
-      <span>Лидер пула: <b id="leaderDiff">0.02 сек</b></span>
+      <span>Отклонение топ-1: <b id="leaderDiff">—</b></span>
+    </div>
+
+    <div class="board-card">
+      <div class="board-title">
+        <span>🏆 Топ-10 претендентов</span>
+        <span style="font-size:11px;color:var(--muted)">ближе к 0.00</span>
+      </div>
+      <div class="board-list" id="leaderList">
+        <div class="board-item"><span>Загрузка таблицы...</span></div>
+      </div>
     </div>
   </div>
 
@@ -294,6 +330,23 @@
       try { tg?.HapticFeedback?.impactOccurred(type); } catch (e) {}
     }
 
+    function renderLeaderboard(leaders) {
+      const list = document.getElementById("leaderList");
+      if (!leaders || leaders.length === 0) {
+        list.innerHTML = `<div class="board-item"><span style="color:var(--muted)">Пока никого — стань первым лидером!</span></div>`;
+        document.getElementById("leaderDiff").innerText = "—";
+        return;
+      }
+      document.getElementById("leaderDiff").innerText = Number(leaders[0].diff).toFixed(2) + " сек";
+      list.innerHTML = leaders.map((item, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
+        return `<div class="board-item ${idx === 0 ? "top1" : ""}">
+          <span>${medal} ${item.name}</span>
+          <span class="board-score">${Number(item.diff).toFixed(2)} сек</span>
+        </div>`;
+      }).join("");
+    }
+
     async function loadState() {
       try {
         const res = await fetch(`${API_BASE}/api/state?user_id=${userId}&first_name=${encodeURIComponent(firstName)}`);
@@ -303,9 +356,7 @@
         if (data.best_diff !== null && data.best_diff !== undefined) {
           document.getElementById("bestDiff").innerText = Number(data.best_diff).toFixed(2) + " сек";
         }
-        if (data.leader_diff !== null && data.leader_diff !== undefined) {
-          document.getElementById("leaderDiff").innerText = Number(data.leader_diff).toFixed(2) + " сек";
-        }
+        renderLeaderboard(data.leaders);
         const pct = Math.min(100, Math.round((data.pool_current / data.pool_target) * 100));
         document.getElementById("poolText").innerText = `${data.pool_current} / ${data.pool_target}`;
         document.getElementById("poolFill").style.width = `${pct}%`;
@@ -366,7 +417,7 @@
             attempts = data.attempts;
             document.getElementById("attemptsCount").innerText = attempts;
             document.getElementById("bestDiff").innerText = Number(data.best_diff).toFixed(2) + " сек";
-            document.getElementById("leaderDiff").innerText = Number(data.leader_diff).toFixed(2) + " сек";
+            renderLeaderboard(data.leaders);
           }
         } catch (e) {}
       }
